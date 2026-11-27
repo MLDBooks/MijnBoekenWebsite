@@ -404,26 +404,3 @@ async function zoekBoekOpISBN(isbn) {
             "Er ging iets mis bij het opzoeken van het boek.";
     }
 }
-
-
-        const boek = resultaat.items[0].volumeInfo;
-
-        document.getElementById("nieuweTitel").value =
-            boek.title || "";
-
-        document.getElementById("nieuweAuteur").value =
-            boek.authors ? boek.authors.join(", ") : "";
-
-        document.getElementById("nieuweKaft").value =
-            boek.imageLinks?.thumbnail?.replace("http://", "https://") || "";
-
-        scanMelding.textContent =
-            "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
-
-    } catch (error) {
-        console.error(error);
-
-        scanMelding.textContent =
-            "Er ging iets mis bij het opzoeken van het boek.";
-    }
-}
