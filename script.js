@@ -321,6 +321,7 @@ const antwoord = await fetch(
 );
 
         const resultaat = await antwoord.json();
+        console.log("Google Books resultaat:", resultaat);
 
        if (!resultaat.items || resultaat.items.length === 0) {
     const tweedeAntwoord = await fetch(
@@ -328,6 +329,7 @@ const antwoord = await fetch(
     );
 
     const tweedeResultaat = await tweedeAntwoord.json();
+    console.log("Open Library resultaat:", tweedeResultaat);
     const boekSleutel = `ISBN:${schoonISBN}`;
 
    if (!tweedeResultaat[boekSleutel]) {
