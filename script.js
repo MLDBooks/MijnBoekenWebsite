@@ -131,26 +131,48 @@ const toevoegenKnop = document.getElementById("boekToevoegen");
 toevoegenKnop.addEventListener("click", async function() {
     const titel = document.getElementById("nieuweTitel").value.trim();
     const auteur = document.getElementById("nieuweAuteur").value.trim();
-    const kaft = document.getElementById("nieuweKaft").value.trim();
+    const bestand = document.getElementById("nieuweKaft").files[0];
 
-    if (!titel || !auteur || !kaft) {
-        alert("Vul alle vakjes in!");
+    if (!titel || !auteur || !bestand) {
+        alert("Vul de titel en auteur in en kies een afbeelding!");
         return;
     }
 
+    if (!bestand.type.startsWith("image/")) {
+        alert("Kies een geldig afbeeldingsbestand.");
+        return;
+    }
+
+    const bestandsnaam = Date.now() + "_" +
+        bestand.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const { error: uploadFout } = await supabaseClient
+        .storage
+        .from("boekomslagen")
+        .upload(bestandsnaam, bestand);
+
+    if (uploadFout) {
+        console.error(uploadFout);
+        alert("De afbeelding kon niet worden geüpload.");
+        return;
+    }
+
+    const { data: urlData } = supabaseClient
+        .storage
+        .from("boekomslagen")
+        .getPublicUrl(bestandsnaam);
+
     const { error } = await supabaseClient
         .from("boeken")
-        .insert([
-            {
-                titel: titel,
-                auteur: auteur,
-                kaft: kaft
-            }
-        ]);
+        .insert([{
+            titel: titel,
+            auteur: auteur,
+            kaft: urlData.publicUrl
+        }]);
 
     if (error) {
         console.error(error);
-        alert("Het boek kon niet worden toegevoegd.");
+        alert("Het boek kon niet worden opgeslagen.");
         return;
     }
 
