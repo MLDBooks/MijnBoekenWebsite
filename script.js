@@ -309,6 +309,7 @@ scanKnop.addEventListener("click", async function() {
     }
 });
 async function zoekBoekOpISBN(isbn) {
+    alert("Gescand ISBN: " + isbn);
     scanMelding.textContent = "Boekgegevens worden opgezocht...";
 
     try {
