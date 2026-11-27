@@ -329,33 +329,27 @@ try {
 }
         console.log("Google Books resultaat:", resultaat);
 
-       if (!resultaat.items || resultaat.items.length === 0) {
+      if (!resultaat.items || resultaat.items.length === 0) {
     const tweedeAntwoord = await fetch(
         `https://openlibrary.org/api/books?bibkeys=ISBN:${schoonISBN}&format=json&jscmd=data`
     );
 
     const tweedeResultaat = await tweedeAntwoord.json();
-    console.log("Open Library resultaat:", tweedeResultaat);
     const boekSleutel = `ISBN:${schoonISBN}`;
 
-   if (!tweedeResultaat[boekSleutel]) {
-    const bolLink =
-        "https://www.bol.com/nl/nl/s/?searchtext=" +
-        encodeURIComponent(schoonISBN);
+    if (!tweedeResultaat[boekSleutel]) {
+        const bolLink =
+            "https://www.bol.com/nl/nl/s/?searchtext=" +
+            encodeURIComponent(schoonISBN);
 
-    scanMelding.innerHTML =
-        'Boek niet automatisch gevonden. ' +
-        '<a href="' + bolLink + '" target="_blank" rel="noopener">' +
-        'Zoek dit ISBN op bij bol.com</a>. ' +
-        'Vul de gegevens daarna handmatig in.';
+        scanMelding.innerHTML =
+            'Boek niet automatisch gevonden. ' +
+            '<a href="' + bolLink + '" target="_blank" rel="noopener">' +
+            'Zoek dit ISBN op bij bol.com</a>. ' +
+            'Vul de gegevens daarna handmatig in.';
 
-    return;
-}
-
-    scanMelding.textContent =
-        "Helaas, dit boek is niet gevonden. Vul de gegevens handmatig in.";
-    return;
-}
+        return;
+    }
 
     const boek = tweedeResultaat[boekSleutel];
 
@@ -374,6 +368,7 @@ try {
         "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
 
     return;
+}
 }
         const boek = resultaat.items[0].volumeInfo;
 
