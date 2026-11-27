@@ -57,7 +57,7 @@ function toonBoeken(lijst) {
     lijst.forEach(function(boek) {
         boekenOverzicht.innerHTML += `
             <div class="boek">
-                <img src="${boek.kaft}" alt="Boekomslag van ${boek.titel}">
+                <img src="${boek.kaft.replace("Covers/", "covers/")}" alt="Boekomslag van ${boek.titel}">
                 <h2>${boek.titel}</h2>
                 <p>${boek.auteur}</p>
                 ${isBeheerder ? `
