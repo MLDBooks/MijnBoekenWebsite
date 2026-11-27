@@ -1,0 +1,197 @@
+
+/* ALGEMENE WEBSITE */
+
+body {
+    background-color: #E8F0E3;
+    color: #405B45;
+    font-family: 'Quicksand', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* BOVENSTE GEDEELTE */
+
+header {
+    text-align: center;
+    padding: 55px 20px;
+    background-color: #F7DDD8;
+    border-bottom: 4px solid #E9B8B2;
+}
+
+h1 {
+    font-size: 38px;
+    color: #46634A;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #986C68;
+    font-size: 17px;
+}
+
+/* TITELS */
+
+h2 {
+    text-align: center;
+    color: #46634A;
+    font-size: 27px;
+    margin-top: 35px;
+}
+
+/* BOEKENOVERZICHT */
+
+#boeken {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 25px;
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+/* BOEKKAARTJES */
+
+.boek {
+    background-color: #FFF9F3;
+    padding: 18px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 5px 15px #8C776522;
+    border: 2px solid #F3D2CD;
+    transition: transform 0.2s;
+}
+
+.boek:hover {
+    transform: translateY(-5px);
+}
+
+/* BOEKKAFTEN */
+
+.boek img {
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* BOEKTITELS */
+
+.boek h2 {
+    font-size: 19px;
+    color: #46634A;
+    margin-top: 15px;
+}
+
+/* AUTEURS */
+
+.boek p {
+    color: #B47E7A;
+    font-size: 15px;
+}
+
+/* MOOIE ROZE KNOPPEN */
+button {
+    background-color: #E9A9AE;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 6px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #D98C98;
+    transform: translateY(-2px);
+}
+
+/* STIJLVOLLE ZOEKBALK */
+#zoekbalk {
+    display: block;
+    width: 80%;
+    max-width: 450px;
+    margin: 25px auto;
+    padding: 15px 20px;
+    border: 2px solid #E9B8B2;
+    border-radius: 30px;
+    background-color: #FFF9F3;
+    color: #405B45;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    outline: none;
+    box-shadow: 0 4px 12px #8C776522;
+    box-sizing: border-box;
+}
+
+#zoekbalk:focus {
+    border-color: #D98C98;
+    box-shadow: 0 4px 15px #D98C9844;
+}
+
+#zoekbalk::placeholder {
+    color: #B47E7A;
+}
+
+/* EXTRA MOOIE BOEKKAARTJES */
+.boek {
+    background: linear-gradient(145deg, #FFF9F3, #FBECE8);
+    padding: 22px;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 6px 18px #8C776522;
+    border: 2px solid #F3D2CD;
+    transition: all 0.3s ease;
+}
+
+.boek:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 24px #D98C9844;
+}
+
+.boek img {
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.boek h2 {
+    color: #46634A;
+    font-size: 19px;
+}
+
+.boek p {
+    color: #B47E7A;
+    font-size: 15px;
+}
+
+/* EXTRA MOOIE TITEL */
+header {
+    background: linear-gradient(135deg, #F7DDD8, #FCEAE3);
+    padding: 65px 20px;
+    border-bottom: 4px solid #E9B8B2;
+    border-radius: 0 0 35% 12% / 0 0 8% 5%;
+}
+
+header h1 {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+header p {
+    font-size: 18px;
+    font-style: italic;
+    letter-spacing: 0.5px;
+}
+button,
+input,
+textarea,
+select {
+    font-family: 'Quicksand', sans-serif;
+}

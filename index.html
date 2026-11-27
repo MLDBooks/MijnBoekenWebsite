@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijn boekenbibliotheek</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Mijn boekenbibliotheek</h1>
+        <p>Welkom in mijn persoonlijke boekencollectie!</p>
+
+        <div class="golf-rand"></div>
+    </header>
+
+  <h2>Mijn boeken</h2>
+
+<input
+    type="text"
+    id="zoekbalk"
+    placeholder="🔍 Zoek een boek of auteur..."
+>
+<div id="boek-formulier">
+    <h2>Nieuw boek toevoegen</h2>
+
+    <input type="text" id="nieuweTitel" placeholder="Titel van het boek">
+
+    <input type="text" id="nieuweAuteur" placeholder="Naam van de auteur">
+
+    <input type="text" id="nieuweKaft" placeholder="Naam van de kaft, bijvoorbeeld covers/boek3.jpg">
+
+    <button id="boekToevoegen">Boek toevoegen</button>
+</div>
+<div id="boeken"></div>
+
+</body>
+<script src="script.js"></script>
+</body>
+</html>
