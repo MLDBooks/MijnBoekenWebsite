@@ -308,67 +308,103 @@ scanKnop.addEventListener("click", async function() {
         scanKnop.disabled = false;
     }
 });
+
 async function zoekBoekOpISBN(isbn) {
     scanMelding.textContent = "Boekgegevens worden opgezocht...";
 
     try {
-       const schoonISBN = isbn.replace(/[^0-9X]/gi, "");
+        const schoonISBN = isbn.replace(/[^0-9X]/gi, "");
 
-let resultaat = { items: [] };
+        let resultaat = { items: [] };
 
-try {
-    const antwoord = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent("isbn:" + schoonISBN)}&maxResults=5`
-    );
+        // Eerst proberen via Google Books
+        try {
+            const antwoord = await fetch(
+                `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent("isbn:" + schoonISBN)}&maxResults=5`
+            );
 
-    if (antwoord.ok) {
-        resultaat = await antwoord.json();
+            if (antwoord.ok) {
+                resultaat = await antwoord.json();
+            }
+        } catch (error) {
+            console.log("Google Books is tijdelijk niet beschikbaar.");
+        }
+
+        // Gegevens gevonden via Google Books
+        if (resultaat.items && resultaat.items.length > 0) {
+            const boek = resultaat.items[0].volumeInfo;
+
+            document.getElementById("nieuweTitel").value =
+                boek.title || "";
+
+            document.getElementById("nieuweAuteur").value =
+                boek.authors ? boek.authors.join(", ") : "";
+
+            document.getElementById("nieuweKaft").value =
+                boek.imageLinks?.thumbnail?.replace("http://", "https://") || "";
+
+            scanMelding.textContent =
+                "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
+
+            return;
+        }
+
+        // Tweede poging via Open Library
+        let tweedeResultaat = {};
+
+        try {
+            const tweedeAntwoord = await fetch(
+                `https://openlibrary.org/api/books?bibkeys=ISBN:${schoonISBN}&format=json&jscmd=data`
+            );
+
+            if (tweedeAntwoord.ok) {
+                tweedeResultaat = await tweedeAntwoord.json();
+            }
+        } catch (error) {
+            console.log("Open Library is tijdelijk niet beschikbaar.");
+        }
+
+        const boekSleutel = `ISBN:${schoonISBN}`;
+
+        if (!tweedeResultaat[boekSleutel]) {
+            const bolLink =
+                "https://www.bol.com/nl/nl/s/?searchtext=" +
+                encodeURIComponent(schoonISBN);
+
+            scanMelding.innerHTML =
+                'Boek niet automatisch gevonden. ' +
+                '<a href="' + bolLink + '" target="_blank" rel="noopener">' +
+                'Zoek dit ISBN op bij bol.com</a>. ' +
+                'Vul de gegevens daarna handmatig in.';
+
+            return;
+        }
+
+        // Gegevens gevonden via Open Library
+        const boek = tweedeResultaat[boekSleutel];
+
+        document.getElementById("nieuweTitel").value =
+            boek.title || "";
+
+        document.getElementById("nieuweAuteur").value =
+            boek.authors
+                ? boek.authors.map(auteur => auteur.name).join(", ")
+                : "";
+
+        document.getElementById("nieuweKaft").value =
+            boek.cover?.large || boek.cover?.medium || "";
+
+        scanMelding.textContent =
+            "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
+
+    } catch (error) {
+        console.error(error);
+
+        scanMelding.textContent =
+            "Er ging iets mis bij het opzoeken van het boek.";
     }
-} catch (error) {
-    console.log("Google Books is tijdelijk niet beschikbaar.");
 }
-        console.log("Google Books resultaat:", resultaat);
 
-      if (!resultaat.items || resultaat.items.length === 0) {
-    const tweedeAntwoord = await fetch(
-        `https://openlibrary.org/api/books?bibkeys=ISBN:${schoonISBN}&format=json&jscmd=data`
-    );
-
-    const tweedeResultaat = await tweedeAntwoord.json();
-    const boekSleutel = `ISBN:${schoonISBN}`;
-
-    if (!tweedeResultaat[boekSleutel]) {
-        const bolLink =
-            "https://www.bol.com/nl/nl/s/?searchtext=" +
-            encodeURIComponent(schoonISBN);
-
-        scanMelding.innerHTML =
-            'Boek niet automatisch gevonden. ' +
-            '<a href="' + bolLink + '" target="_blank" rel="noopener">' +
-            'Zoek dit ISBN op bij bol.com</a>. ' +
-            'Vul de gegevens daarna handmatig in.';
-
-        return;
-    }
-
-    const boek = tweedeResultaat[boekSleutel];
-
-    document.getElementById("nieuweTitel").value =
-        boek.title || "";
-
-    document.getElementById("nieuweAuteur").value =
-        boek.authors
-            ? boek.authors.map(auteur => auteur.name).join(", ")
-            : "";
-
-    document.getElementById("nieuweKaft").value =
-        boek.cover?.large || boek.cover?.medium || "";
-
-    scanMelding.textContent =
-        "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
-
-    return;
-}
 
         const boek = resultaat.items[0].volumeInfo;
 
