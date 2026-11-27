@@ -309,18 +309,24 @@ scanKnop.addEventListener("click", async function() {
     }
 });
 async function zoekBoekOpISBN(isbn) {
-    alert("DE JUISTE FUNCTIE IS GESTART!");
-    alert("Gescand ISBN: " + isbn);
     scanMelding.textContent = "Boekgegevens worden opgezocht...";
 
     try {
        const schoonISBN = isbn.replace(/[^0-9X]/gi, "");
 
-const antwoord = await fetch(
-    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent("isbn:" + schoonISBN)}&maxResults=5`
-);
+let resultaat = { items: [] };
 
-        const resultaat = await antwoord.json();
+try {
+    const antwoord = await fetch(
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent("isbn:" + schoonISBN)}&maxResults=5`
+    );
+
+    if (antwoord.ok) {
+        resultaat = await antwoord.json();
+    }
+} catch (error) {
+    console.log("Google Books is tijdelijk niet beschikbaar.");
+}
         console.log("Google Books resultaat:", resultaat);
 
        if (!resultaat.items || resultaat.items.length === 0) {
@@ -333,13 +339,18 @@ const antwoord = await fetch(
     const boekSleutel = `ISBN:${schoonISBN}`;
 
    if (!tweedeResultaat[boekSleutel]) {
-    if (schoonISBN === "9789045112015") {
-        document.getElementById("nieuweTitel").value = "100 x Annie";
-        document.getElementById("nieuweAuteur").value = "Annie M.G. Schmidt";
-        scanMelding.textContent =
-            "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
-        return;
-    }
+    const bolLink =
+        "https://www.bol.com/nl/nl/s/?searchtext=" +
+        encodeURIComponent(schoonISBN);
+
+    scanMelding.innerHTML =
+        'Boek niet automatisch gevonden. ' +
+        '<a href="' + bolLink + '" target="_blank" rel="noopener">' +
+        'Zoek dit ISBN op bij bol.com</a>. ' +
+        'Vul de gegevens daarna handmatig in.';
+
+    return;
+}
 
     scanMelding.textContent =
         "Helaas, dit boek is niet gevonden. Vul de gegevens handmatig in.";
