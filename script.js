@@ -1,49 +1,258 @@
+const SUPABASE_URL = "https://eunrryxtuaxspfhjffuk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Lm7w7oDdTQHniahuXAMywg_tETW3RUH";
 
-const boeken = [
-    {
-        titel: "De jacht op de afgepakte sterren",
-        auteur: "Jacques Vriens",
-        kaft: "covers/boek1.jpg.jpg"
-    },
-    {
-        titel: "Het geheim van de verliefde hulpkok",
-        auteur: "Jacques Vriens",
-        kaft: "covers/boek2.jpg"
-    }
-];
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+let boeken = [];
+let isBeheerder = false;
 
 const boekenOverzicht = document.getElementById("boeken");
+const boekFormulier = document.getElementById("boek-formulier");
+const loginFormulier = document.getElementById("login-formulier");
+const loginKnop = document.getElementById("loginKnop");
+const uitlogKnop = document.getElementById("uitlogKnop");
 
-const opgeslagenBoeken = localStorage.getItem("mijnBoeken");
+const MIJN_USER_ID = "1a964131-93fe-4f45-9a1b-5b04299cb2af";
 
-if (opgeslagenBoeken !== null) {
-    boeken.splice(0, boeken.length, ...JSON.parse(opgeslagenBoeken));
+async function controleerLogin() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    isBeheerder = !!session && session.user.id === "1a964131-93fe-4f45-9a1b-5b04299cb2af";
+
+    if (isBeheerder) {
+        loginFormulier.style.display = "none";
+        boekFormulier.style.display = "block";
+        uitlogKnop.style.display = "inline-block";
+    } else {
+        if (session) {
+            await supabaseClient.auth.signOut();
+        }
+
+        loginFormulier.style.display = "block";
+        boekFormulier.style.display = "none";
+        uitlogKnop.style.display = "none";
+    }
 }
 
+
+async function laadBoeken() {
+    const { data, error } = await supabaseClient
+        .from("boeken")
+        .select("*")
+        .order("id");
+
+    if (error) {
+        console.error("Fout bij ophalen van boeken:", error);
+        alert("De boeken konden niet worden opgehaald.");
+        return;
+    }
+
+    boeken = data;
+    toonBoeken(boeken);
+}
+loginKnop.addEventListener("click", async function() {
+    const email = document.getElementById("loginEmail").value;
+    const wachtwoord = document.getElementById("loginWachtwoord").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: wachtwoord
+    });
+
+    if (error) {
+        document.getElementById("loginMelding").textContent =
+            "Inloggen mislukt. Controleer je gegevens.";
+        return;
+    }
+
+   await controleerLogin();
+
+toonBoeken(boeken);
+
+document.getElementById("loginMelding").textContent = "";
+    document.getElementById("loginWachtwoord").value = "";
+});
+uitlogKnop.addEventListener("click", async function() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Uitloggen is niet gelukt.");
+        return;
+    }
+
+    isBeheerder = false;
+
+    boekFormulier.style.display = "none";
+    loginFormulier.style.display = "none";
+    uitlogKnop.style.display = "none";
+
+    toonBoeken(boeken);
+
+    alert("Je bent uitgelogd!");
+});
+const beheerKnop = document.getElementById("beheerKnop");
+
+beheerKnop.addEventListener("click", function() {
+    loginFormulier.style.display = "block";
+    boekFormulier.style.display = "none";
+
+    loginFormulier.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+});
 function toonBoeken(lijst) {
     boekenOverzicht.innerHTML = "";
 
     lijst.forEach(function(boek) {
-        const index = boeken.indexOf(boek);
-
         boekenOverzicht.innerHTML += `
             <div class="boek">
                 <img src="${boek.kaft}" alt="Boekomslag van ${boek.titel}">
                 <h2>${boek.titel}</h2>
-                <p>${boek.auteur}</p>
-                <button onclick="verwijderBoek(${index})">
-                    Verwijderen
-                </button>
-                <button onclick="bewerkBoek(${index})">
-                    Bewerken
-                </button>
+<p>${boek.auteur}</p>
+
+${isBeheerder ? `
+    <button onclick="bewerkBoek(${boek.id})">
+        Bewerken
+    </button>
+
+    <button onclick="verwijderBoek(${boek.id})">
+        Verwijderen
+    </button>
+` : ""}
             </div>
         `;
     });
 }
+const toevoegenKnop = document.getElementById("boekToevoegen");
 
-toonBoeken(boeken);
+toevoegenKnop.addEventListener("click", async function() {
+    const titel = document.getElementById("nieuweTitel").value.trim();
+    const auteur = document.getElementById("nieuweAuteur").value.trim();
+    const kaft = document.getElementById("nieuweKaft").value.trim();
 
+    if (!titel || !auteur || !kaft) {
+        alert("Vul alle vakjes in!");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("boeken")
+        .insert([
+            {
+                titel: titel,
+                auteur: auteur,
+                kaft: kaft
+            }
+        ]);
+
+    if (error) {
+        console.error(error);
+        alert("Het boek kon niet worden toegevoegd.");
+        return;
+    }
+
+    document.getElementById("nieuweTitel").value = "";
+    document.getElementById("nieuweAuteur").value = "";
+    document.getElementById("nieuweKaft").value = "";
+
+    await laadBoeken();
+
+    alert("Je boek is toegevoegd! 📚");
+});
+function bewerkBoek(id) {
+    const boek = boeken.find(function(boek) {
+        return boek.id === id;
+    });
+
+    if (!boek) {
+        alert("Boek niet gevonden.");
+        return;
+    }
+
+    document.getElementById("bewerkId").value = boek.id;
+    document.getElementById("bewerkTitel").value = boek.titel;
+    document.getElementById("bewerkAuteur").value = boek.auteur;
+    document.getElementById("bewerkKaft").value = boek.kaft;
+
+    document.getElementById("bewerk-formulier").style.display = "block";
+
+    document.getElementById("bewerk-formulier").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+async function verwijderBoek(id) {
+    if (!isBeheerder) {
+        alert("Je hebt geen toestemming om boeken te verwijderen.");
+        return;
+    }
+
+    const bevestiging = confirm(
+        "Weet je zeker dat je dit boek wilt verwijderen?"
+    );
+
+    if (!bevestiging) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("boeken")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        console.error(error);
+        alert("Het verwijderen is niet gelukt.");
+        return;
+    }
+
+    await laadBoeken();
+
+    alert("Het boek is verwijderd! 📚");
+}
+const annuleerKnop = document.getElementById("annuleerBewerken");
+
+annuleerKnop.addEventListener("click", function() {
+    document.getElementById("bewerk-formulier").style.display = "none";
+});
+const bewaarKnop = document.getElementById("bewaarWijzigingen");
+
+bewaarKnop.addEventListener("click", async function() {
+    const id = document.getElementById("bewerkId").value;
+    const titel = document.getElementById("bewerkTitel").value.trim();
+    const auteur = document.getElementById("bewerkAuteur").value.trim();
+    const kaft = document.getElementById("bewerkKaft").value.trim();
+
+    if (!titel || !auteur || !kaft) {
+        alert("Vul alle vakjes in!");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("boeken")
+        .update({
+            titel: titel,
+            auteur: auteur,
+            kaft: kaft
+        })
+        .eq("id", id);
+
+    if (error) {
+        console.error(error);
+        alert("Het aanpassen is niet gelukt.");
+        return;
+    }
+
+    document.getElementById("bewerk-formulier").style.display = "none";
+
+    await laadBoeken();
+
+    alert("Je boek is aangepast! 📚");
+});
+laadBoeken();
 const zoekbalk = document.getElementById("zoekbalk");
 
 zoekbalk.addEventListener("input", function() {
@@ -56,65 +265,83 @@ zoekbalk.addEventListener("input", function() {
 
     toonBoeken(gevondenBoeken);
 });
+const scanKnop = document.getElementById("scanKnop");
+const scannerElement = document.getElementById("scanner");
+const scanMelding = document.getElementById("scanMelding");
 
-const toevoegenKnop = document.getElementById("boekToevoegen");
+let isbnScanner = null;
 
-toevoegenKnop.addEventListener("click", function() {
-    const titel = document.getElementById("nieuweTitel").value;
-    const auteur = document.getElementById("nieuweAuteur").value;
-    const kaft = document.getElementById("nieuweKaft").value;
+scanKnop.addEventListener("click", async function() {
+    scannerElement.style.display = "block";
+    scanMelding.textContent = "Camera wordt geopend...";
 
-    if (titel === "" || auteur === "" || kaft === "") {
-        alert("Vul alle vakjes in!");
-        return;
+    scanKnop.disabled = true;
+
+    isbnScanner = new Html5Qrcode("scanner");
+
+    try {
+        await isbnScanner.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 150 },
+                formatsToSupport: [
+                    Html5QrcodeSupportedFormats.EAN_13
+                ]
+            },
+            async function(gescandeCode) {
+                await isbnScanner.stop();
+
+                scannerElement.style.display = "none";
+                scanKnop.disabled = false;
+
+                await zoekBoekOpISBN(gescandeCode);
+            }
+        );
+    } catch (error) {
+        console.error(error);
+
+        scanMelding.textContent =
+            "De camera kon niet worden geopend.";
+
+        scannerElement.style.display = "none";
+        scanKnop.disabled = false;
     }
-
-    const nieuwBoek = {
-        titel: titel,
-        auteur: auteur,
-        kaft: kaft
-    };
-
-    boeken.push(nieuwBoek);
-    localStorage.setItem("mijnBoeken", JSON.stringify(boeken));
-
-    toonBoeken(boeken);
-
-    document.getElementById("nieuweTitel").value = "";
-    document.getElementById("nieuweAuteur").value = "";
-    document.getElementById("nieuweKaft").value = "";
-
-    alert("Je boek is toegevoegd!");
 });
+async function zoekBoekOpISBN(isbn) {
+    scanMelding.textContent = "Boekgegevens worden opgezocht...";
 
-function verwijderBoek(index) {
-    const bevestiging = confirm("Weet je zeker dat je dit boek wilt verwijderen?");
+    try {
+        const antwoord = await fetch(
+            `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`
+        );
 
-    if (bevestiging) {
-        boeken.splice(index, 1);
-        localStorage.setItem("mijnBoeken", JSON.stringify(boeken));
-        toonBoeken(boeken);
+        const resultaat = await antwoord.json();
+
+        if (!resultaat.items || resultaat.items.length === 0) {
+            scanMelding.textContent =
+                "Helaas, dit boek is niet gevonden. Vul de gegevens handmatig in.";
+            return;
+        }
+
+        const boek = resultaat.items[0].volumeInfo;
+
+        document.getElementById("nieuweTitel").value =
+            boek.title || "";
+
+        document.getElementById("nieuweAuteur").value =
+            boek.authors ? boek.authors.join(", ") : "";
+
+        document.getElementById("nieuweKaft").value =
+            boek.imageLinks?.thumbnail?.replace("http://", "https://") || "";
+
+        scanMelding.textContent =
+            "Boek gevonden! Controleer de gegevens en voeg het boek toe. 📚";
+
+    } catch (error) {
+        console.error(error);
+
+        scanMelding.textContent =
+            "Er ging iets mis bij het opzoeken van het boek.";
     }
-}
-
-function bewerkBoek(index) {
-    const boek = boeken[index];
-
-    const nieuweTitel = prompt("Nieuwe titel:", boek.titel);
-
-    if (nieuweTitel === null || nieuweTitel.trim() === "") {
-        return;
-    }
-
-    const nieuweAuteur = prompt("Nieuwe auteur:", boek.auteur);
-
-    if (nieuweAuteur === null || nieuweAuteur.trim() === "") {
-        return;
-    }
-
-    boek.titel = nieuweTitel.trim();
-    boek.auteur = nieuweAuteur.trim();
-
-    localStorage.setItem("mijnBoeken", JSON.stringify(boeken));
-    toonBoeken(boeken);
 }

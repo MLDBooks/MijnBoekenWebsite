@@ -11,10 +11,12 @@
 <body>
 
     <header>
+        <nav class="navigatie">
+    <button id="beheerKnop">Beheer</button>
+</nav>
         <h1>Mijn boekenbibliotheek</h1>
         <p>Welkom in mijn persoonlijke boekencollectie!</p>
 
-        <div class="golf-rand"></div>
     </header>
 
   <h2>Mijn boeken</h2>
@@ -24,8 +26,37 @@
     id="zoekbalk"
     placeholder="🔍 Zoek een boek of auteur..."
 >
-<div id="boek-formulier">
+<div id="login-formulier">
+    <h2>Beheerder inloggen</h2>
+
+    <input
+        type="email"
+        id="loginEmail"
+        placeholder="Je e-mailadres"
+    >
+
+    <input
+        type="password"
+        id="loginWachtwoord"
+        placeholder="Je wachtwoord"
+    >
+
+    <button id="loginKnop">Inloggen</button>
+
+    <p id="loginMelding"></p>
+</div>
+<button id="uitlogKnop" style="display: none;">
+    Uitloggen
+</button>
+<div id="boek-formulier" style="display: none;">
     <h2>Nieuw boek toevoegen</h2>
+    <button id="scanKnop">
+    📷 Boek scannen
+</button>
+
+<div id="scanner" style="display: none;"></div>
+
+<p id="scanMelding"></p>
 
     <input type="text" id="nieuweTitel" placeholder="Titel van het boek">
 
@@ -35,9 +66,39 @@
 
     <button id="boekToevoegen">Boek toevoegen</button>
 </div>
+<div id="bewerk-formulier" style="display: none;">
+    <h2>Boek bewerken</h2>
+
+    <input type="hidden" id="bewerkId">
+
+    <input
+        type="text"
+        id="bewerkTitel"
+        placeholder="Titel van het boek"
+    >
+
+    <input
+        type="text"
+        id="bewerkAuteur"
+        placeholder="Naam van de auteur"
+    >
+
+    <input
+        type="text"
+        id="bewerkKaft"
+        placeholder="Naam van de kaft"
+    >
+
+    <button id="bewaarWijzigingen">Wijzigingen opslaan</button>
+    <button id="annuleerBewerken">Annuleren</button>
+</div>
 <div id="boeken"></div>
 
 </body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
 <script src="script.js"></script>
 </body>
 </html>

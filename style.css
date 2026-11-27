@@ -195,3 +195,30 @@ textarea,
 select {
     font-family: 'Quicksand', sans-serif;
 }
+header {
+    position: relative;
+}
+
+.navigatie {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+}
+
+#beheerKnop {
+    background: transparent;
+    color: #46634A;
+    border: 1px solid #E9B8B2;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin: 0;
+}
+
+#beheerKnop:hover {
+    background-color: #F7DDD8;
+    transform: none;
+}
+#login-formulier {
+    display: none;
+}
