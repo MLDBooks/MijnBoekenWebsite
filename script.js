@@ -369,7 +369,6 @@ try {
 
     return;
 }
-}
         const boek = resultaat.items[0].volumeInfo;
 
         document.getElementById("nieuweTitel").value =
