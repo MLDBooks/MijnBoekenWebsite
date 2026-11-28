@@ -255,3 +255,18 @@ header {
     border-color: #b58b69;
     box-shadow: 0 0 0 3px rgba(181, 139, 105, 0.15);
 }
+.boek-status {
+    margin-top: 10px;
+}
+
+.status-klikbaar {
+    cursor: pointer;
+    display: inline-block;
+    padding: 4px;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+
+.status-klikbaar:hover {
+    transform: scale(1.25);
+}

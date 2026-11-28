@@ -37,6 +37,7 @@ async function controleerLogin() {
 }
 
 
+
 async function laadBoeken() {
     const { data, error } = await supabaseClient
         .from("boeken")
@@ -50,8 +51,29 @@ async function laadBoeken() {
     }
 
     boeken = data;
+
+    // Haal persoonlijke notities alleen op voor de beheerder
+    boekNotities = {};
+
+    if (isBeheerder) {
+        const { data: notities, error: notitieFout } = await supabaseClient
+            .from("boek_notities")
+            .select("boek_id, notitie");
+
+        if (notitieFout) {
+            console.error(notitieFout);
+            alert("De notities konden niet worden opgehaald.");
+            return;
+        }
+
+        notities.forEach(function(item) {
+            boekNotities[item.boek_id] = item.notitie;
+        });
+    }
+
     toonBoeken(boeken);
 }
+
 loginKnop.addEventListener("click", async function() {
     const email = document.getElementById("loginEmail").value;
     const wachtwoord = document.getElementById("loginWachtwoord").value;
@@ -103,6 +125,7 @@ beheerKnop.addEventListener("click", function() {
         block: "center"
     });
 });
+let boekNotities = {};
 function toonBoeken(lijst) {
     boekenOverzicht.innerHTML = "";
 
@@ -111,20 +134,121 @@ function toonBoeken(lijst) {
             <div class="boek">
                 <img src="${boek.kaft}" alt="Boekomslag van ${boek.titel}">
                 <h2>${boek.titel}</h2>
-<p>${boek.auteur}</p>
-
+                <p>${boek.auteur}</p>
+               <div class="boek-status">
+    <span
+        class="${isBeheerder ? 'status-klikbaar' : ''}"
+        ${isBeheerder ? `onclick="wisselBoekStatus(${boek.id}, '${boek.status}')"` : ""}
+        title="${isBeheerder ? 'Klik om de status te wijzigen' : ''}"
+    >
+        ${boek.status === "uitgeleend" ? "🟠" : "🟢"}
+    </span>
+</div>
 ${isBeheerder ? `
-    <button onclick="bewerkBoek(${boek.id})">
-        Bewerken
-    </button>
+    <div class="boek-notitie">
+        <strong>Mijn notitie:</strong>
+        <p>${boekNotities[boek.id] || "Nog geen notitie toegevoegd."}</p>
 
-    <button onclick="verwijderBoek(${boek.id})">
-        Verwijderen
-    </button>
+        <button onclick="bewerkNotitie(${boek.id})">
+            Notitie aanpassen
+        </button>
+    </div>
 ` : ""}
+                ${isBeheerder ? `
+                    <button onclick="bewerkBoek(${boek.id})">
+                        Bewerken
+                    </button>
+
+                    <button onclick="verwijderBoek(${boek.id})">
+                        Verwijderen
+                    </button>
+
+                ` : ""}
             </div>
         `;
     });
+}
+async function wisselBoekStatus(boekId, huidigeStatus) {
+    if (!isBeheerder) return;
+
+    const nieuweStatus = huidigeStatus === "beschikbaar"
+        ? "uitgeleend"
+        : "beschikbaar";
+
+    const { error } = await supabaseClient
+        .from("boeken")
+        .update({ status: nieuweStatus })
+        .eq("id", boekId);
+
+    if (error) {
+        console.error(error);
+        alert("De status kon niet worden aangepast.");
+        return;
+    }
+
+    const boek = boeken.find(function(item) {
+        return item.id === boekId;
+    });
+
+    if (boek) {
+        boek.status = nieuweStatus;
+    }
+
+    toonBoeken(boeken);
+}
+
+async function bewerkNotitie(boekId) {
+    if (!isBeheerder) return;
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+
+    if (!user) {
+        alert("Je moet ingelogd zijn om notities te bekijken.");
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("boek_notities")
+        .select("notitie")
+        .eq("boek_id", boekId)
+        .eq("gebruiker_id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        alert("De notitie kon niet worden opgehaald.");
+        return;
+    }
+
+    const bestaandeNotitie = data ? data.notitie : "";
+
+    const nieuweNotitie = prompt(
+        "Jouw persoonlijke notitie:",
+        bestaandeNotitie
+    );
+
+    if (nieuweNotitie === null) return;
+
+    const { error: opslaanFout } = await supabaseClient
+        .from("boek_notities")
+        .upsert({
+            boek_id: boekId,
+            gebruiker_id: user.id,
+            notitie: nieuweNotitie,
+            aangepast_op: new Date().toISOString()
+        }, {
+            onConflict: "boek_id,gebruiker_id"
+        });
+
+    if (opslaanFout) {
+        console.error(opslaanFout);
+        alert("De notitie kon niet worden opgeslagen.");
+        return;
+    }
+
+   boekNotities[boekId] = nieuweNotitie;
+toonBoeken(boeken);
+alert("Je notitie is opgeslagen! 📚");
 }
 const toevoegenKnop = document.getElementById("boekToevoegen");
 
