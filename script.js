@@ -402,14 +402,24 @@ laadBoeken();
 
 const zoekbalk = document.getElementById("zoekbalk");
 const sorteerMenu = document.getElementById("sorteerMenu");
+const statusFilter = document.getElementById("statusFilter");
 
 function filterEnSorteerBoeken() {
     const zoekwoord = zoekbalk.value.toLowerCase();
 
     let gevondenBoeken = boeken.filter(function(boek) {
-        return boek.titel.toLowerCase().includes(zoekwoord) ||
-               boek.auteur.toLowerCase().includes(zoekwoord);
-    });
+    const pastBijZoekwoord =
+        boek.titel.toLowerCase().includes(zoekwoord) ||
+        boek.auteur.toLowerCase().includes(zoekwoord);
+
+    const gekozenStatus = statusFilter.value;
+
+    const pastBijStatus =
+        gekozenStatus === "alle" ||
+        boek.status === gekozenStatus;
+
+    return pastBijZoekwoord && pastBijStatus;
+});
 
     const sorteermethode = sorteerMenu.value;
 
@@ -432,8 +442,8 @@ function filterEnSorteerBoeken() {
 }
 
 zoekbalk.addEventListener("input", filterEnSorteerBoeken);
-
 sorteerMenu.addEventListener("change", filterEnSorteerBoeken);
+statusFilter.addEventListener("change", filterEnSorteerBoeken);
 const scanKnop = document.getElementById("scanKnop");
 const scannerElement = document.getElementById("scanner");
 const scanMelding = document.getElementById("scanMelding");

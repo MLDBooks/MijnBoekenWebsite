@@ -225,7 +225,8 @@ header {
 
 /* Zoekbalk en sorteermenu */
 #zoekbalk,
-#sorteerMenu {
+#sorteerMenu,
+#statusFilter {
     padding: 9px 16px;
     border: 2px solid #d8c8b8;
     border-radius: 12px;
@@ -245,13 +246,15 @@ header {
 }
 
 /* Sorteermenu */
-#sorteerMenu {
+#sorteerMenu,
+#statusFilter {
     cursor: pointer;
 }
 
 /* Als je erop klikt */
 #zoekbalk:focus,
-#sorteerMenu:focus {
+#sorteerMenu:focus,
+#statusFilter:focus {
     border-color: #b58b69;
     box-shadow: 0 0 0 3px rgba(181, 139, 105, 0.15);
 }
