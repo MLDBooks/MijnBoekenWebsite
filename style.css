@@ -222,3 +222,36 @@ header {
 #login-formulier {
     display: none;
 }
+
+/* Zoekbalk en sorteermenu */
+#zoekbalk,
+#sorteerMenu {
+    padding: 9px 16px;
+    border: 2px solid #d8c8b8;
+    border-radius: 12px;
+    background-color: #fffaf5;
+    color: #4b3b32;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Zoekbalk */
+#zoekbalk {
+    width: 100%;
+    max-width: 260px;
+}
+
+/* Sorteermenu */
+#sorteerMenu {
+    cursor: pointer;
+}
+
+/* Als je erop klikt */
+#zoekbalk:focus,
+#sorteerMenu:focus {
+    border-color: #b58b69;
+    box-shadow: 0 0 0 3px rgba(181, 139, 105, 0.15);
+}

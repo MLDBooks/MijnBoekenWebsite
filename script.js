@@ -275,18 +275,41 @@ bewaarKnop.addEventListener("click", async function() {
     alert("Je boek is aangepast! 📚");
 });
 laadBoeken();
-const zoekbalk = document.getElementById("zoekbalk");
 
-zoekbalk.addEventListener("input", function() {
+const zoekbalk = document.getElementById("zoekbalk");
+const sorteerMenu = document.getElementById("sorteerMenu");
+
+function filterEnSorteerBoeken() {
     const zoekwoord = zoekbalk.value.toLowerCase();
 
-    const gevondenBoeken = boeken.filter(function(boek) {
+    let gevondenBoeken = boeken.filter(function(boek) {
         return boek.titel.toLowerCase().includes(zoekwoord) ||
                boek.auteur.toLowerCase().includes(zoekwoord);
     });
 
+    const sorteermethode = sorteerMenu.value;
+
+    if (sorteermethode === "titel") {
+        gevondenBoeken.sort(function(a, b) {
+            return a.titel.localeCompare(b.titel, "nl");
+        });
+    }
+
+    if (sorteermethode === "auteur") {
+        gevondenBoeken.sort(function(a, b) {
+            const achternaamA = a.auteur.trim().split(" ").pop();
+            const achternaamB = b.auteur.trim().split(" ").pop();
+
+            return achternaamA.localeCompare(achternaamB, "nl");
+        });
+    }
+
     toonBoeken(gevondenBoeken);
-});
+}
+
+zoekbalk.addEventListener("input", filterEnSorteerBoeken);
+
+sorteerMenu.addEventListener("change", filterEnSorteerBoeken);
 const scanKnop = document.getElementById("scanKnop");
 const scannerElement = document.getElementById("scanner");
 const scanMelding = document.getElementById("scanMelding");

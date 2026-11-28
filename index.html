@@ -26,6 +26,11 @@
     id="zoekbalk"
     placeholder="🔍 Zoek een boek of auteur..."
 >
+<select id="sorteerMenu">
+    <option value="origineel">Oorspronkelijke volgorde</option>
+    <option value="titel">Titel (A-Z)</option>
+    <option value="auteur">Auteur (A-Z)</option>
+</select>
 <div id="login-formulier">
     <h2>Beheerder inloggen</h2>
 
@@ -50,9 +55,6 @@
 </button>
 <div id="boek-formulier" style="display: none;">
     <h2>Nieuw boek toevoegen</h2>
-    <button id="scanKnop">
-    📷 Boek scannen
-</button>
 
 <div id="scanner" style="display: none;"></div>
 
@@ -71,7 +73,7 @@
 
     <input type="hidden" id="bewerkId">
 
-    <input
+    <input"
         type="text"
         id="bewerkTitel"
         placeholder="Titel van het boek"
