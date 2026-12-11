@@ -128,6 +128,8 @@ beheerKnop.addEventListener("click", function() {
 let boekNotities = {};
 function toonBoeken(lijst) {
     boekenOverzicht.innerHTML = "";
+    document.getElementById("aantalBoeken").textContent =
+    "Totaal aantal boeken: " + boeken.length;
 
     lijst.forEach(function(boek) {
         boekenOverzicht.innerHTML += `
