@@ -129,7 +129,7 @@ let boekNotities = {};
 function toonBoeken(lijst) {
     boekenOverzicht.innerHTML = "";
     document.getElementById("aantalBoeken").textContent =
-    "Totaal aantal boeken: " + boeken.length;
+    "Totaal aantal boeken: " + lijst.length;
 
     lijst.forEach(function(boek) {
         boekenOverzicht.innerHTML += `
